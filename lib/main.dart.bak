@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'core/theme/app_theme.dart';
+import 'features/habits/data/datasources/habit_local_data_source.dart';
+import 'features/habits/data/repositories/habit_repository_impl.dart';
+import 'features/habits/presentation/providers/habit_provider.dart';
+import 'features/home/presentation/pages/home_page.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Dependency Injection setup
+  final sharedPrefs = await SharedPreferences.getInstance();
+  final habitDataSource = HabitLocalDataSourceImpl(sharedPreferences: sharedPrefs);
+  final habitRepository = HabitRepositoryImpl(localDataSource: habitDataSource);
+
+  runApp(MotivationApp(habitRepository: habitRepository));
+}
+
+class MotivationApp extends StatelessWidget {
+  final HabitRepositoryImpl habitRepository;
+
+  const MotivationApp({super.key, required this.habitRepository});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => HabitProvider(repository: habitRepository),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'Motivation App',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const HomePage(),
+      ),
+    );
+  }
+}
