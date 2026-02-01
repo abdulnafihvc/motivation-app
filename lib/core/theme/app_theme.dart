@@ -59,21 +59,21 @@ class AppTheme {
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: const Color(0xFFF5F5F5), // Light Grey
+    scaffoldBackgroundColor: const Color(0xFFFAFAFA), // Very Light Grey
     colorScheme: const ColorScheme.light(
-      primary: primaryColor,
-      secondary: secondaryColor,
+      primary: Colors.black, // Standard Black
+      secondary: Color(0xFF424242), // Dark Grey
       surface: Colors.white,
       error: errorColor,
       onPrimary: Colors.white,
-      onSecondary: Colors.black,
+      onSecondary: Colors.white,
       onSurface: Colors.black,
     ),
     textTheme: GoogleFonts.outfitTextTheme(
       ThemeData.light().textTheme,
     ).apply(bodyColor: Colors.black, displayColor: Colors.black),
     appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFFF5F5F5),
+      backgroundColor: Color(0xFFFAFAFA),
       elevation: 0,
       toolbarHeight: 70,
       centerTitle: true,
@@ -86,16 +86,18 @@ class AppTheme {
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
-      elevation: 4,
+      elevation: 2,
+      shadowColor: Colors.black.withOpacity(0.05),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Colors.white,
-      selectedItemColor: primaryColor,
-      unselectedItemColor: Colors.grey,
+      selectedItemColor: Colors.black,
+      unselectedItemColor: Color(0xFF9E9E9E),
       type: BottomNavigationBarType.fixed,
       showSelectedLabels: true,
       showUnselectedLabels: false,
+      elevation: 8,
     ),
   );
 }

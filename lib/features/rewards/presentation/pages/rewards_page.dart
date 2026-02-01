@@ -7,7 +7,13 @@ import '../widgets/reward_item.dart';
 import '../../../points/presentation/widgets/points_widget.dart';
 
 class RewardsPage extends StatelessWidget {
-  const RewardsPage({super.key});
+  final VoidCallback? onNavigateToAddReward;
+
+  const RewardsPage({super.key, this.onNavigateToAddReward});
+
+  void showAddRewardDialogFromFAB(BuildContext context) {
+    _showAddRewardDialog(context);
+  }
 
   void _showAddRewardDialog(BuildContext context) {
     final titleController = TextEditingController();

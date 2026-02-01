@@ -1,4 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+
+enum HabitRepeatType {
+  daily,
+  weekdays,
+  weekends,
+}
 
 class Habit {
   final String id;
@@ -6,9 +13,9 @@ class Habit {
   final String description;
   final DateTime createdAt;
   final List<DateTime> completedDates;
-
-  // We can add frequency here later if needed (e.g. weekly), for now assuming Daily
-  // final HabitFrequency frequency;
+  final String notes;
+  final TimeOfDay? scheduledTime;
+  final HabitRepeatType repeatType;
 
   Habit({
     required this.id,
@@ -16,15 +23,50 @@ class Habit {
     this.description = '',
     required this.createdAt,
     this.completedDates = const [],
+    this.notes = '',
+    this.scheduledTime,
+    this.repeatType = HabitRepeatType.daily,
   });
 
-  factory Habit.create({required String title, String description = ''}) {
+  factory Habit.create({
+    required String title,
+    String description = '',
+    String notes = '',
+    TimeOfDay? scheduledTime,
+    HabitRepeatType repeatType = HabitRepeatType.daily,
+  }) {
     return Habit(
       id: const Uuid().v4(),
       title: title,
       description: description,
       createdAt: DateTime.now(),
       completedDates: [],
+      notes: notes,
+      scheduledTime: scheduledTime,
+      repeatType: repeatType,
+    );
+  }
+
+  /// Create a copy with optional field updates
+  Habit copyWith({
+    String? id,
+    String? title,
+    String? description,
+    DateTime? createdAt,
+    List<DateTime>? completedDates,
+    String? notes,
+    TimeOfDay? scheduledTime,
+    HabitRepeatType? repeatType,
+  }) {
+    return Habit(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      createdAt: createdAt ?? this.createdAt,
+      completedDates: completedDates ?? this.completedDates,
+      notes: notes ?? this.notes,
+      scheduledTime: scheduledTime ?? this.scheduledTime,
+      repeatType: repeatType ?? this.repeatType,
     );
   }
 
@@ -42,23 +84,30 @@ class Habit {
   int get streak {
     // Basic streak calculation
     if (completedDates.isEmpty) return 0;
-    
-    // sorting just in case
-    final sortedDates = List<DateTime>.from(completedDates)..sort();
-    
-    int currentStreak = 0;
-    // Check backwards from today or yesterday
-    // If completed today, streak starts from today. 
-    // If not completed today, but completed yesterday, streak starts yesterday.
-    
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    
-    // Simplify for MVP loop
-    // This logic needs to be robust. 
-    // We will verify logic in UseCase or Provider mostly, but Entity helper is nice.
-    // For now simple return 0;
-    return 0; // Placeholder, implementing robust logic in utility later
+
+    // Placeholder, implementing robust logic in utility later
+    return 0;
+  }
+
+  // Check if habit should be shown on a given day based on repeat type
+  bool shouldShowOnDay(DateTime date) {
+    switch (repeatType) {
+      case HabitRepeatType.daily:
+        return true;
+      case HabitRepeatType.weekdays:
+        // Monday = 1, Friday = 5
+        return date.weekday >= 1 && date.weekday <= 5;
+      case HabitRepeatType.weekends:
+        // Saturday = 6, Sunday = 7
+        return date.weekday >= 6 && date.weekday <= 7;
+    }
+  }
+
+  // Get formatted time string
+  String? get formattedTime {
+    if (scheduledTime == null) return null;
+    final hour = scheduledTime!.hour.toString().padLeft(2, '0');
+    final minute = scheduledTime!.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
   }
 }

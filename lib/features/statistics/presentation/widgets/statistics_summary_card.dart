@@ -15,13 +15,11 @@ class StatisticsSummaryCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final completedCount = provider.habits
-            .where((h) => h.isCompletedToday)
-            .length;
+        final completedCount =
+            provider.habits.where((h) => h.isCompletedToday).length;
         final totalCount = provider.habits.length;
-        final completionRate = totalCount > 0
-            ? (completedCount / totalCount * 100).toInt()
-            : 0;
+        final completionRate =
+            totalCount > 0 ? (completedCount / totalCount * 100).toInt() : 0;
 
         return Card(
           elevation: 4,
@@ -41,7 +39,10 @@ class StatisticsSummaryCard extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: totalCount > 0 ? completedCount / totalCount : 0,
                         strokeWidth: 8,
-                        backgroundColor: Colors.grey[800],
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.12),
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           Colors.green,
                         ),

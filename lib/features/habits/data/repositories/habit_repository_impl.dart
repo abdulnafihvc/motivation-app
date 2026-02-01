@@ -1,6 +1,7 @@
 import 'package:motivationapp/features/habits/data/datasources/habit_local_data_source.dart';
 import 'package:motivationapp/features/habits/data/models/habit_model.dart';
 import 'package:motivationapp/features/habits/domain/entities/habit.dart';
+import 'package:motivationapp/features/habits/domain/entities/user_state.dart';
 import 'package:motivationapp/features/habits/domain/repositories/habit_repository.dart';
 
 class HabitRepositoryImpl implements HabitRepository {
@@ -21,7 +22,7 @@ class HabitRepositoryImpl implements HabitRepository {
     final habits = await localDataSource.getHabits();
     if (habits.isEmpty) {
       // Optional: return empty or seed data. Returning empty for now.
-      return []; 
+      return [];
     }
     return habits;
   }
@@ -35,6 +36,9 @@ class HabitRepositoryImpl implements HabitRepository {
       description: habit.description,
       createdAt: habit.createdAt,
       completedDates: habit.completedDates,
+      notes: habit.notes,
+      scheduledTime: habit.scheduledTime,
+      repeatType: habit.repeatType,
     ));
     await localDataSource.cacheHabits(habits);
   }
@@ -50,8 +54,21 @@ class HabitRepositoryImpl implements HabitRepository {
         description: habit.description,
         createdAt: habit.createdAt,
         completedDates: habit.completedDates,
+        notes: habit.notes,
+        scheduledTime: habit.scheduledTime,
+        repeatType: habit.repeatType,
       );
       await localDataSource.cacheHabits(habits);
     }
+  }
+
+  @override
+  Future<UserState> getUserState() async {
+    return await localDataSource.getUserState();
+  }
+
+  @override
+  Future<void> saveUserState(UserState state) async {
+    await localDataSource.cacheUserState(state);
   }
 }

@@ -31,8 +31,11 @@ class PointsWidget extends StatelessWidget {
             ),
             const SizedBox(width: 2),
             const Text(
-              "PTS",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.amber),
+              "coins",
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  color: Colors.amber),
             ),
           ],
         ),
@@ -51,7 +54,8 @@ class _AnimatedCount extends StatefulWidget {
   State<_AnimatedCount> createState() => _AnimatedCountState();
 }
 
-class _AnimatedCountState extends State<_AnimatedCount> with SingleTickerProviderStateMixin {
+class _AnimatedCountState extends State<_AnimatedCount>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<int> _animation;
   int _oldCount = 0;
@@ -62,8 +66,8 @@ class _AnimatedCountState extends State<_AnimatedCount> with SingleTickerProvide
     _oldCount = widget.count;
     _controller = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
-    _animation = IntTween(begin: _oldCount, end: widget.count).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _animation = IntTween(begin: _oldCount, end: widget.count)
+        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _controller.forward();
   }
 
@@ -73,8 +77,8 @@ class _AnimatedCountState extends State<_AnimatedCount> with SingleTickerProvide
     if (widget.count != oldWidget.count) {
       _oldCount = oldWidget.count;
       _controller.reset();
-      _animation = IntTween(begin: _oldCount, end: widget.count).animate(
-          CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+      _animation = IntTween(begin: _oldCount, end: widget.count)
+          .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
       _controller.forward();
     }
   }

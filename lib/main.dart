@@ -8,6 +8,7 @@ import 'features/points/domain/services/daily_reset_service.dart';
 import 'features/points/presentation/providers/points_provider.dart';
 import 'features/rewards/presentation/providers/reward_provider.dart';
 import 'features/motivation/presentation/providers/motivation_provider.dart';
+import 'features/leaderboard/presentation/providers/leaderboard_provider.dart';
 import 'features/splash/presentation/pages/splash_page.dart';
 import 'injection_container.dart' as di;
 
@@ -38,6 +39,7 @@ class MotivationApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => di.sl<MotivationProvider>()),
         ChangeNotifierProvider(create: (_) => di.sl<ThemeProvider>()),
         ChangeNotifierProvider(create: (_) => di.sl<AuthProvider>()),
+        ChangeNotifierProvider(create: (_) => di.sl<LeaderboardProvider>()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {

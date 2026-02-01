@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../domain/entities/habit.dart';
 import '../providers/habit_provider.dart';
-import '../../../../core/utils/animation_utils.dart';
+import '../widgets/completion_popup.dart';
+import '../widgets/edit_habit_dialog.dart';
 
 class HabitItem extends StatefulWidget {
   final Habit habit;
@@ -25,13 +26,12 @@ class _HabitItemState extends State<HabitItem>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    _pulseAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.05), weight: 50),
-          TweenSequenceItem(tween: Tween(begin: 1.05, end: 1.0), weight: 50),
-        ]).animate(
-          CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-        );
+    _pulseAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.05), weight: 50),
+      TweenSequenceItem(tween: Tween(begin: 1.05, end: 1.0), weight: 50),
+    ]).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
   }
 
   @override
@@ -40,127 +40,52 @@ class _HabitItemState extends State<HabitItem>
     super.dispose();
   }
 
-  void _handleTap(BuildContext context) {
+  void _handleTap(BuildContext context) async {
+    // Animate Pulse
     if (!widget.habit.isCompletedToday) {
-      // Animate Pulse
       _pulseController.forward(from: 0.0);
+    }
 
-      // Toggle Completion
-      final provider = Provider.of<HabitProvider>(
-        context,
-        listen: false,
-      ).toggleHabitCompletion(widget.habit.id);
+    // Toggle Completion
+    final popupData = await Provider.of<HabitProvider>(
+      context,
+      listen: false,
+    ).toggleHabitCompletion(widget.habit.id);
 
-      provider.asStream().listen((event) {
-        _showMotivationPopup(context);
-      });
-
-      // Show Motivation Popup (Gentle)
-    } else {
-      // Just toggle off without fanfare
-      Provider.of<HabitProvider>(
-        context,
-        listen: false,
-      ).toggleHabitCompletion(widget.habit.id);
+    // Show popup only if returned (means habit was completed, not unchecked)
+    if (popupData != null && mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CompletionPopup(data: popupData),
+      );
     }
   }
 
-  void _showMotivationPopup(BuildContext context) {
-    final overlay = Overlay.of(context);
-    late OverlayEntry overlayEntry;
+  void _handleEdit(BuildContext context) {
+    EditHabitDialog.show(context, widget.habit);
+  }
 
-    overlayEntry = OverlayEntry(
-      builder: (context) => Positioned.fill(
-        child: Material(
-          color: const Color.from(alpha: 0, red: 0, green: 0, blue: 0),
-          child: Stack(
-            children: [
-              // Optional Blur (Subtle)
-              Positioned.fill(
-                child: GentleFadeTransition(
-                  duration: const Duration(milliseconds: 500),
-                  child: Container(color: Colors.black.withOpacity(0.05)),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 40,
-                right: 40,
-                top: 0,
-                child: Center(
-                  child: GentleScaleAnimation(
-                    scaleBegin: 0.9,
-                    child: GentleFadeTransition(
-                      duration: const Duration(milliseconds: 300),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 44,
-                          vertical: 36,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 15,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 14,
-                          children: [
-                            const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                              size: 100,
-                            ),
-                            Text(
-                              "Nice effort!", // Dynamic implementation later
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 22,
-                                  ),
-                            ),
-                            Text(
-                              "“Small deeds done are better than great deeds planned.”\n — Peter Marshall — ",
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 18,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  String _getRepeatTypeText() {
+    switch (widget.habit.repeatType) {
+      case HabitRepeatType.daily:
+        return 'Daily';
+      case HabitRepeatType.weekdays:
+        return 'Weekdays';
+      case HabitRepeatType.weekends:
+        return 'Weekends';
+    }
+  }
 
-    overlay.insert(overlayEntry);
-
-    // Auto dismiss
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (overlayEntry.mounted) {
-        // We could animate out here if we had a stateful widget for the overlay content
-        // For simple "Gentle" auto-dismiss, just removing it is okay if the duration was long enough
-        // But per requirements: "Fade out gently (no abrupt removal)"
-        // Since we can't easily animate the OverlayEntry out without extra logic,
-        // we'll rely on the user perception or wrap this in a proper manager later.
-        // For MVP Gentle Animation, we'll just remove it after the read time.
-        overlayEntry.remove();
-      }
-    });
+  Color _getRepeatTypeColor() {
+    switch (widget.habit.repeatType) {
+      case HabitRepeatType.daily:
+        return Colors.green;
+      case HabitRepeatType.weekdays:
+        return Colors.purple;
+      case HabitRepeatType.weekends:
+        return Colors.teal;
+    }
   }
 
   @override
@@ -243,17 +168,17 @@ class _HabitItemState extends State<HabitItem>
                       children: [
                         AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 300),
-                          style: Theme.of(context).textTheme.titleMedium!
-                              .copyWith(
-                                decoration: isCompleted
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                                color: isCompleted
-                                    ? Colors.grey
-                                    : Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium?.color,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium!.copyWith(
+                                    decoration: isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : TextDecoration.none,
+                                    color: isCompleted
+                                        ? Colors.grey
+                                        : Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium?.color,
+                                  ),
                           child: Text(widget.habit.title),
                         ),
                         if (widget.habit.description.isNotEmpty)
@@ -261,14 +186,98 @@ class _HabitItemState extends State<HabitItem>
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               widget.habit.description,
-                              style: Theme.of(context).textTheme.bodySmall
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
                                   ?.copyWith(color: Colors.grey),
+                            ),
+                          ),
+                        // Display notes if present
+                        if (widget.habit.notes.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              widget.habit.notes,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.color
+                                        ?.withOpacity(0.7),
+                                  ),
+                            ),
+                          ),
+                        // Display time and repeat type
+                        if (widget.habit.scheduledTime != null ||
+                            widget.habit.repeatType != HabitRepeatType.daily)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Row(
+                              children: [
+                                if (widget.habit.scheduledTime != null) ...[
+                                  Icon(
+                                    Icons.access_time,
+                                    size: 14,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    widget.habit.scheduledTime!.format(context),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                ],
+                                if (widget.habit.repeatType !=
+                                    HabitRepeatType.daily)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _getRepeatTypeColor()
+                                          .withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      _getRepeatTypeText(),
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: _getRepeatTypeColor(),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
+                  // Edit button
+                  IconButton(
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                    onPressed: () => _handleEdit(context),
+                    tooltip: 'Edit habit',
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:motivationapp/features/authentication/provider/auth_provide.dart';
 import 'package:motivationapp/core/theme/app_theme.dart';
-import 'package:motivationapp/features/authentication/pages/login.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -69,8 +68,8 @@ class _SignupPageState extends State<SignupPage> {
                   "Create Account",
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -304,9 +303,8 @@ class _SocialLoginButton extends StatelessWidget {
         width: 150, // Fixed width for consistency
         decoration: BoxDecoration(
           border: Border.all(
-            color: isDark
-                ? Colors.white.withOpacity(0.1)
-                : AppTheme.borderColor,
+            color:
+                isDark ? Colors.white.withOpacity(0.1) : AppTheme.borderColor,
           ),
           borderRadius: BorderRadius.circular(12),
           color: isDark ? Theme.of(context).cardTheme.color : Colors.white,
@@ -320,7 +318,7 @@ class _SocialLoginButton extends StatelessWidget {
               color: isDark
                   ? Colors.white
                   : Colors
-                        .black, // Brand colors usually better but simple for now
+                      .black, // Brand colors usually better but simple for now
             ),
             const SizedBox(width: 12),
             Text(

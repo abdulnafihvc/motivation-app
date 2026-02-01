@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:motivationapp/features/authentication/provider/auth_provide.dart';
 import 'package:motivationapp/features/authentication/auth_gate.dart';
 import '../../../../core/providers/theme_provider.dart';
+import 'account_settings_page.dart';
+import 'notifications_settings_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -36,25 +38,34 @@ class ProfilePage extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  backgroundColor: const Color.fromARGB(255, 255, 240, 239),
+                  backgroundColor:
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Theme.of(context).colorScheme.errorContainer
+                          : const Color.fromARGB(255, 255, 240, 239),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(
-                      color: const Color.fromARGB(255, 255, 217, 217),
+                    side: BorderSide(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Theme.of(context).colorScheme.error.withOpacity(0.5)
+                          : const Color.fromARGB(255, 255, 217, 217),
                     ),
                   ),
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.logout_rounded,
                   size: 18,
-                  color: Colors.red,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Theme.of(context).colorScheme.onErrorContainer
+                      : Colors.red,
                 ),
-                label: const Text(
+                label: Text(
                   "Quit",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.red,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Theme.of(context).colorScheme.onErrorContainer
+                        : Colors.red,
                   ),
                 ),
               ),
@@ -70,7 +81,7 @@ class ProfilePage extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).primaryColor.withOpacity(0.15),
+              Theme.of(context).colorScheme.primary.withOpacity(0.15),
               Theme.of(context).scaffoldBackgroundColor,
             ],
           ),
@@ -85,7 +96,10 @@ class ProfilePage extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Theme.of(context).primaryColor.withOpacity(0.2),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withOpacity(0.2),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -97,23 +111,35 @@ class ProfilePage extends StatelessWidget {
                     child: Icon(
                       Icons.person,
                       size: 64,
-                      color: Theme.of(context).primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              const Center(
-                child: Text(
-                  "User's Name",
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
+              Consumer<AuthProvider>(
+                builder: (context, authProvider, _) {
+                  return Center(
+                    child: Text(
+                      authProvider.userName,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  );
+                },
               ),
-              const Center(
-                child: Text(
-                  "user@example.com",
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
-                ),
+              const SizedBox(height: 4),
+              Consumer<AuthProvider>(
+                builder: (context, authProvider, _) {
+                  return Center(
+                    child: Text(
+                      authProvider.userEmail,
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               Container(
@@ -137,16 +163,21 @@ class ProfilePage extends StatelessWidget {
                           secondary: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).primaryColor.withOpacity(0.1),
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest
+                                  : Theme.of(
+                                      context,
+                                    ).colorScheme.primary.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(
                               themeProvider.isDarkMode
                                   ? Icons.dark_mode
                                   : Icons.light_mode,
-                              color: Theme.of(context).primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                           title: Text(
@@ -162,7 +193,7 @@ class ProfilePage extends StatelessWidget {
                           onChanged: (value) {
                             themeProvider.toggleTheme(value);
                           },
-                          activeColor: Theme.of(context).primaryColor,
+                          activeColor: Theme.of(context).colorScheme.primary,
                         );
                       },
                     ),
@@ -176,6 +207,14 @@ class ProfilePage extends StatelessWidget {
                       context,
                       Icons.person_outline,
                       "Account Settings",
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AccountSettingsPage(),
+                          ),
+                        );
+                      },
                     ),
                     Divider(
                       height: 1,
@@ -187,13 +226,19 @@ class ProfilePage extends StatelessWidget {
                       context,
                       Icons.notifications_outlined,
                       "Notifications",
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsSettingsPage(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 14),
-
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
@@ -225,6 +270,28 @@ class ProfilePage extends StatelessWidget {
                       context,
                       Icons.privacy_tip_outlined,
                       "Privacy Policy",
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Privacy Policy'),
+                            content: const SingleChildScrollView(
+                              child: Text(
+                                'This is a sample privacy policy.\n\n'
+                                'We respect your privacy and are committed to protecting your personal data. '
+                                'This app stores your habit data locally on your device.\n\n'
+                                'For more information, please visit our website.',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Close'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     Divider(
                       height: 1,
@@ -236,6 +303,25 @@ class ProfilePage extends StatelessWidget {
                       context,
                       Icons.help_outline,
                       "Support & Feedback",
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Support & Feedback'),
+                            content: const Text(
+                              'Need help or want to share feedback?\n\n'
+                              'Email: support@motivationapp.com\n'
+                              'We\'d love to hear from you!',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Close'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -258,7 +344,7 @@ class ProfilePage extends StatelessWidget {
   }) {
     final theme = Theme.of(context);
     final textColor = color ?? theme.textTheme.bodyLarge?.color;
-    final iconColor = iconColorOverride ?? theme.primaryColor;
+    final iconColor = iconColorOverride ?? theme.colorScheme.primary;
 
     return ListTile(
       leading: Container(

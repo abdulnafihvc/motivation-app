@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:motivationapp/features/habits/presentation/widgets/add_habit_dialog.dart';
 import '../../../../core/utils/animation_utils.dart'; // Import for GentleButtonFeedback
 import '../../../habits/presentation/pages/habits_page.dart';
 import '../../../habits/presentation/widgets/add_habit_dialog.dart'; // Import Dialog
@@ -17,25 +16,42 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
+  void _navigateToPage(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+  }
+
   // Placeholder pages for tabs
   // Indices: 0: Habits, 1: Rewards, 2: Leaderboard, 3: Profile
-  final List<Widget> _pages = [
-    const HabitsPage(),
-    const RewardsPage(),
-    const LeaderboardPage(),
-    const ProfilePage(),
-  ];
+  List<Widget> get _pages => [
+        const HabitsPage(),
+        RewardsPage(onNavigateToAddReward: () => _navigateToPage(1)),
+        const LeaderboardPage(),
+        const ProfilePage(),
+      ];
+
+  void _handleFABTap() {
+    if (_currentIndex == 1) {
+      // On Rewards page, show Add Reward dialog
+      final rewardsPage = _pages[1] as RewardsPage;
+      rewardsPage.showAddRewardDialogFromFAB(context);
+    } else {
+      // Default: show Add Habit dialog
+      AddHabitDialog.show(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _pages),
       floatingActionButton: GentleButtonFeedback(
-        onTap: () => AddHabitDialog.show(context),
-        child: const FloatingActionButton(
+        onTap: _handleFABTap,
+        child: FloatingActionButton(
           onPressed: null, // Handled by GentleButtonFeedback
-          shape: CircleBorder(), // Ensure circular for notch
-          child: Icon(Icons.add),
+          shape: const CircleBorder(), // Ensure circular for notch
+          child: Icon(_currentIndex == 1 ? Icons.card_giftcard : Icons.add),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -61,9 +77,12 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildTabItem(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
-    final color = isSelected
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).unselectedWidgetColor;
+    // Rewards icon (index 1) is always gold
+    final color = index == 1
+        ? const Color(0xFFFFD700)
+        : (isSelected
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).unselectedWidgetColor);
 
     return IconButton(
       icon: Icon(icon, color: color),
