@@ -6,6 +6,7 @@ class RewardModel extends Reward {
     required super.title,
     required super.cost,
     required super.type,
+    super.iconData,
   });
 
   factory RewardModel.fromJson(Map<String, dynamic> json) {
@@ -14,9 +15,10 @@ class RewardModel extends Reward {
       title: json['title'],
       cost: json['cost'],
       type: RewardType.values.firstWhere(
-            (e) => e.toString() == json['type'],
+        (e) => e.toString() == json['type'],
         orElse: () => RewardType.physical,
       ),
+      iconData: json['iconData'] ?? 'card_giftcard',
     );
   }
 
@@ -26,6 +28,7 @@ class RewardModel extends Reward {
       'title': title,
       'cost': cost,
       'type': type.toString(),
+      'iconData': iconData,
     };
   }
 }

@@ -8,12 +8,14 @@ class UserState {
   final int currentStreak;
   final DateTime lastResetDate;
   final List<Habit> habits;
+  final DateTime? lastMorningPopupShown;
 
   UserState({
     this.totalCoins = 0,
     this.currentStreak = 0,
     required this.lastResetDate,
     this.habits = const [],
+    this.lastMorningPopupShown,
   });
 
   /// Create a copy with optional field updates
@@ -22,12 +24,15 @@ class UserState {
     int? currentStreak,
     DateTime? lastResetDate,
     List<Habit>? habits,
+    DateTime? lastMorningPopupShown,
   }) {
     return UserState(
       totalCoins: totalCoins ?? this.totalCoins,
       currentStreak: currentStreak ?? this.currentStreak,
       lastResetDate: lastResetDate ?? this.lastResetDate,
       habits: habits ?? this.habits,
+      lastMorningPopupShown:
+          lastMorningPopupShown ?? this.lastMorningPopupShown,
     );
   }
 
@@ -38,6 +43,7 @@ class UserState {
       'currentStreak': currentStreak,
       'lastResetDate': lastResetDate.toIso8601String(),
       'habits': habits.map((h) => _habitToJson(h)).toList(),
+      'lastMorningPopupShown': lastMorningPopupShown?.toIso8601String(),
     };
   }
 
@@ -51,11 +57,19 @@ class UserState {
               ?.map((h) => _habitFromJson(h as Map<String, dynamic>))
               .toList() ??
           [],
+      lastMorningPopupShown: json['lastMorningPopupShown'] != null
+          ? DateTime.parse(json['lastMorningPopupShown'])
+          : null,
     );
   }
 
   /// Helper to convert Habit to JSON (handles all habit fields)
   static Map<String, dynamic> _habitToJson(Habit habit) {
+    String? _formatTime(TimeOfDay? time) {
+      if (time == null) return null;
+      return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+    }
+
     return {
       'id': habit.id,
       'title': habit.title,
@@ -64,15 +78,24 @@ class UserState {
       'completedDates':
           habit.completedDates.map((d) => d.toIso8601String()).toList(),
       'notes': habit.notes,
-      'scheduledTime': habit.scheduledTime != null
-          ? '${habit.scheduledTime!.hour.toString().padLeft(2, '0')}:${habit.scheduledTime!.minute.toString().padLeft(2, '0')}'
-          : null,
+      'scheduledTime': _formatTime(habit.scheduledTime),
+      'fromTime': _formatTime(habit.fromTime),
+      'toTime': _formatTime(habit.toTime),
+      'manualOrder': habit.manualOrder,
       'repeatType': habit.repeatType.name,
     };
   }
 
   /// Helper to convert JSON to Habit
   static Habit _habitFromJson(Map<String, dynamic> json) {
+    final scheduledTime = json['scheduledTime'] != null
+        ? _parseTimeOfDay(json['scheduledTime'])
+        : null;
+    final fromTime =
+        json['fromTime'] != null ? _parseTimeOfDay(json['fromTime']) : null;
+    final toTime =
+        json['toTime'] != null ? _parseTimeOfDay(json['toTime']) : null;
+
     return Habit(
       id: json['id'],
       title: json['title'],
@@ -83,9 +106,11 @@ class UserState {
               .toList() ??
           [],
       notes: json['notes'] ?? '',
-      scheduledTime: json['scheduledTime'] != null
-          ? _parseTimeOfDay(json['scheduledTime'])
-          : null,
+      scheduledTime: scheduledTime,
+      fromTime: fromTime ??
+          scheduledTime, // Migration: use scheduledTime as fromTime if not set
+      toTime: toTime,
+      manualOrder: json['manualOrder'],
       repeatType: _parseRepeatType(json['repeatType']),
     );
   }

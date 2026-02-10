@@ -213,13 +213,13 @@ class _HabitItemState extends State<HabitItem>
                             ),
                           ),
                         // Display time and repeat type
-                        if (widget.habit.scheduledTime != null ||
+                        if (widget.habit.displayTime != null ||
                             widget.habit.repeatType != HabitRepeatType.daily)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Row(
                               children: [
-                                if (widget.habit.scheduledTime != null) ...[
+                                if (widget.habit.displayTime != null) ...[
                                   Icon(
                                     Icons.access_time,
                                     size: 14,
@@ -228,7 +228,7 @@ class _HabitItemState extends State<HabitItem>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    widget.habit.scheduledTime!.format(context),
+                                    widget.habit.displayTime!,
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall

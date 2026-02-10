@@ -37,7 +37,8 @@ class AddHabitDialog extends StatefulWidget {
 class _AddHabitDialogState extends State<AddHabitDialog> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-  TimeOfDay? _scheduledTime;
+  TimeOfDay? _fromTime;
+  TimeOfDay? _toTime;
   HabitRepeatType _repeatType = HabitRepeatType.daily;
 
   @override
@@ -47,14 +48,26 @@ class _AddHabitDialogState extends State<AddHabitDialog> {
     super.dispose();
   }
 
-  Future<void> _selectTime() async {
+  Future<void> _selectFromTime() async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: _scheduledTime ?? TimeOfDay.now(),
+      initialTime: _fromTime ?? TimeOfDay.now(),
     );
     if (picked != null) {
       setState(() {
-        _scheduledTime = picked;
+        _fromTime = picked;
+      });
+    }
+  }
+
+  Future<void> _selectToTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _toTime ?? TimeOfDay.now(),
+    );
+    if (picked != null) {
+      setState(() {
+        _toTime = picked;
       });
     }
   }
@@ -114,48 +127,130 @@ class _AddHabitDialogState extends State<AddHabitDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Time picker
+                // Time range pickers
                 Text(
                   "Scheduled Time (optional)",
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
-                InkWell(
-                  onTap: _selectTime,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Theme.of(context).dividerColor),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.access_time, size: 20),
-                        const SizedBox(width: 12),
-                        Text(
-                          _scheduledTime != null
-                              ? _scheduledTime!.format(context)
-                              : "No time set",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const Spacer(),
-                        if (_scheduledTime != null)
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _scheduledTime = null;
-                              });
-                            },
-                            child: const Icon(Icons.clear, size: 18),
+                Row(
+                  children: [
+                    // From Time
+                    Expanded(
+                      child: InkWell(
+                        onTap: _selectFromTime,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
                           ),
-                      ],
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: Theme.of(context).dividerColor),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'From',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Colors.grey,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(Icons.access_time, size: 16),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _fromTime != null
+                                        ? _fromTime!.format(context)
+                                        : "Not set",
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                  const Spacer(),
+                                  if (_fromTime != null)
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          _fromTime = null;
+                                        });
+                                      },
+                                      child: const Icon(Icons.clear, size: 16),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    // To Time
+                    Expanded(
+                      child: InkWell(
+                        onTap: _selectToTime,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: Theme.of(context).dividerColor),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'To',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Colors.grey,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(Icons.access_time, size: 16),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _toTime != null
+                                        ? _toTime!.format(context)
+                                        : "Not set",
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                  const Spacer(),
+                                  if (_toTime != null)
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          _toTime = null;
+                                        });
+                                      },
+                                      child: const Icon(Icons.clear, size: 16),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
                 // Repeat type selector
                 Text(
@@ -225,7 +320,8 @@ class _AddHabitDialogState extends State<AddHabitDialog> {
       Provider.of<HabitProvider>(context, listen: false).addHabit(
         _titleController.text,
         notes: _notesController.text,
-        scheduledTime: _scheduledTime,
+        fromTime: _fromTime,
+        toTime: _toTime,
         repeatType: _repeatType,
       );
       Navigator.pop(context);

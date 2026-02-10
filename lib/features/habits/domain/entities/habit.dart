@@ -14,7 +14,16 @@ class Habit {
   final DateTime createdAt;
   final List<DateTime> completedDates;
   final String notes;
+
+  // Time scheduling fields
+  @Deprecated('Use fromTime and toTime for time ranges')
   final TimeOfDay? scheduledTime;
+  final TimeOfDay? fromTime;
+  final TimeOfDay? toTime;
+
+  // Manual ordering for untimed habits
+  final int? manualOrder;
+
   final HabitRepeatType repeatType;
 
   Habit({
@@ -25,6 +34,9 @@ class Habit {
     this.completedDates = const [],
     this.notes = '',
     this.scheduledTime,
+    this.fromTime,
+    this.toTime,
+    this.manualOrder,
     this.repeatType = HabitRepeatType.daily,
   });
 
@@ -33,6 +45,9 @@ class Habit {
     String description = '',
     String notes = '',
     TimeOfDay? scheduledTime,
+    TimeOfDay? fromTime,
+    TimeOfDay? toTime,
+    int? manualOrder,
     HabitRepeatType repeatType = HabitRepeatType.daily,
   }) {
     return Habit(
@@ -43,6 +58,9 @@ class Habit {
       completedDates: [],
       notes: notes,
       scheduledTime: scheduledTime,
+      fromTime: fromTime,
+      toTime: toTime,
+      manualOrder: manualOrder,
       repeatType: repeatType,
     );
   }
@@ -56,6 +74,9 @@ class Habit {
     List<DateTime>? completedDates,
     String? notes,
     TimeOfDay? scheduledTime,
+    TimeOfDay? fromTime,
+    TimeOfDay? toTime,
+    int? manualOrder,
     HabitRepeatType? repeatType,
   }) {
     return Habit(
@@ -66,6 +87,9 @@ class Habit {
       completedDates: completedDates ?? this.completedDates,
       notes: notes ?? this.notes,
       scheduledTime: scheduledTime ?? this.scheduledTime,
+      fromTime: fromTime ?? this.fromTime,
+      toTime: toTime ?? this.toTime,
+      manualOrder: manualOrder ?? this.manualOrder,
       repeatType: repeatType ?? this.repeatType,
     );
   }
@@ -109,5 +133,34 @@ class Habit {
     final hour = scheduledTime!.hour.toString().padLeft(2, '0');
     final minute = scheduledTime!.minute.toString().padLeft(2, '0');
     return '$hour:$minute';
+  }
+
+  /// Check if habit has any time scheduled (either range or single time)
+  bool get hasTimed {
+    return fromTime != null || toTime != null || scheduledTime != null;
+  }
+
+  /// Get display time string (supports time range and single time)
+  String? get displayTime {
+    if (fromTime != null && toTime != null) {
+      // Time range format: "08:00 - 09:00"
+      final fromStr =
+          '${fromTime!.hour.toString().padLeft(2, '0')}:${fromTime!.minute.toString().padLeft(2, '0')}';
+      final toStr =
+          '${toTime!.hour.toString().padLeft(2, '0')}:${toTime!.minute.toString().padLeft(2, '0')}';
+      return '$fromStr - $toStr';
+    } else if (fromTime != null) {
+      // Single from time: "08:00"
+      return '${fromTime!.hour.toString().padLeft(2, '0')}:${fromTime!.minute.toString().padLeft(2, '0')}';
+    } else if (scheduledTime != null) {
+      // Legacy scheduled time: "08:00"
+      return formattedTime;
+    }
+    return null;
+  }
+
+  /// Get effective time for sorting (prioritize fromTime, then scheduledTime)
+  TimeOfDay? get effectiveTime {
+    return fromTime ?? scheduledTime;
   }
 }

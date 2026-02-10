@@ -10,18 +10,31 @@ class HabitModel extends Habit {
     super.completedDates,
     super.notes,
     super.scheduledTime,
+    super.fromTime,
+    super.toTime,
+    super.manualOrder,
     super.repeatType,
   });
 
   factory HabitModel.fromJson(Map<String, dynamic> json) {
-    // Parse scheduled time from string format "HH:mm"
-    TimeOfDay? scheduledTime;
-    if (json['scheduledTime'] != null) {
-      final parts = (json['scheduledTime'] as String).split(':');
-      scheduledTime = TimeOfDay(
+    // Helper to parse time from string format "HH:mm"
+    TimeOfDay? _parseTime(String? timeStr) {
+      if (timeStr == null) return null;
+      final parts = timeStr.split(':');
+      return TimeOfDay(
         hour: int.parse(parts[0]),
         minute: int.parse(parts[1]),
       );
+    }
+
+    // Parse scheduled time from string format "HH:mm"
+    TimeOfDay? scheduledTime = _parseTime(json['scheduledTime']);
+    TimeOfDay? fromTime = _parseTime(json['fromTime']);
+    TimeOfDay? toTime = _parseTime(json['toTime']);
+
+    // Migration: if scheduledTime exists but fromTime doesn't, copy to fromTime
+    if (scheduledTime != null && fromTime == null) {
+      fromTime = scheduledTime;
     }
 
     // Parse repeat type from string, default to daily for backward compatibility
@@ -51,6 +64,9 @@ class HabitModel extends Habit {
           [],
       notes: json['notes'] ?? '',
       scheduledTime: scheduledTime,
+      fromTime: fromTime,
+      toTime: toTime,
+      manualOrder: json['manualOrder'],
       repeatType: repeatType,
     );
   }
@@ -69,6 +85,12 @@ class HabitModel extends Habit {
         break;
     }
 
+    // Helper to format time as "HH:mm"
+    String? _formatTime(TimeOfDay? time) {
+      if (time == null) return null;
+      return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+    }
+
     return {
       'id': id,
       'title': title,
@@ -76,9 +98,10 @@ class HabitModel extends Habit {
       'createdAt': createdAt.toIso8601String(),
       'completedDates': completedDates.map((e) => e.toIso8601String()).toList(),
       'notes': notes,
-      'scheduledTime': scheduledTime != null
-          ? '${scheduledTime!.hour.toString().padLeft(2, '0')}:${scheduledTime!.minute.toString().padLeft(2, '0')}'
-          : null,
+      'scheduledTime': _formatTime(scheduledTime),
+      'fromTime': _formatTime(fromTime),
+      'toTime': _formatTime(toTime),
+      'manualOrder': manualOrder,
       'repeatType': repeatTypeString,
     };
   }

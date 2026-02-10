@@ -3,6 +3,7 @@ import 'package:motivationapp/features/authentication/provider/auth_provide.dart
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
+import 'core/backend/firebase_service.dart';
 import 'features/habits/presentation/providers/habit_provider.dart';
 import 'features/points/domain/services/daily_reset_service.dart';
 import 'features/points/presentation/providers/points_provider.dart';
@@ -14,6 +15,9 @@ import 'injection_container.dart' as di;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
+  await FirebaseService.initialize();
 
   // Dependency Injection setup
   await di.init();
